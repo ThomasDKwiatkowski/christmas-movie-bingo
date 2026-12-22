@@ -23,16 +23,23 @@ button:disabled{opacity:.4;cursor:default}
 header{background:linear-gradient(#4d0a26,#8d1237 55%,#d9546a);color:#fff;text-align:center;padding-top:22px;overflow:hidden}
 h1{font-size:clamp(34px,7vw,52px);padding-inline:16px}
 header p{margin:6px auto 0;padding-inline:16px;max-width:36em}
-header svg{display:block;width:max(100%,760px);margin-left:50%;transform:translateX(-50%);margin-top:4px}
+header svg{display:block;width:max(100%,780px);margin-left:50%;transform:translateX(-50%);margin-top:4px}
+.k{transform-box:fill-box;transform-origin:50% 100%;animation:sway 1.6s ease-in-out infinite alternate}
+.k.b{animation-delay:-.8s;animation-duration:1.3s}
+@keyframes sway{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
 </style>
 <header>
 <h1>Christmas movie bingo</h1>
 <p>Press play, tap a square when it happens, sleigh the competition.</p>
-<svg viewBox="0 0 1200 190" aria-hidden="true">
-<g fill="#fff" opacity=".8"><circle cx="90" cy="30" r="3"/><circle cx="210" cy="62" r="2"/><circle cx="330" cy="18" r="3"/><circle cx="452" cy="46" r="2"/><circle cx="600" cy="14" r="3"/><circle cx="742" cy="50" r="2"/><circle cx="868" cy="22" r="3"/><circle cx="985" cy="56" r="2"/><circle cx="1110" cy="26" r="3"/></g>
-<path d="M0 130Q160 60 330 118T690 96T1200 112V190H0Z" fill="#b93354"/>
-<g id="town"></g>
-<path d="M0 166Q200 148 420 164T820 160T1200 166V191H0Z" fill="#fff"/>
+<svg viewBox="0 0 1200 290" role="img" aria-label="Children skating, dancing, sledding and building a snowman in front of a snowy village">
+<g id="snow" fill="#fff" opacity=".8"></g>
+<path d="M0 130Q160 60 330 118T690 96T1200 112V290H0Z" fill="#b93354"/>
+<g id="town" transform="translate(150 36) scale(.75)"></g>
+<path d="M0 128Q120 122 230 158T600 164T960 160T1200 146V291H0Z" fill="#fff"/>
+<path d="M0 128Q120 122 230 158T330 200Q180 150 0 158Z" fill="#fbe3e6"/>
+<ellipse cx="600" cy="230" rx="335" ry="42" fill="#a9d3e6"/><ellipse cx="600" cy="233" rx="327" ry="37" fill="#d5ecf5"/>
+<path d="M370 238q50 14 110 4M520 252q70 10 150-2M700 222q60 12 120 0M430 216q30-7 70-3" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>
+<g id="kids"></g>
 </svg>
 </header>
 
@@ -143,6 +150,38 @@ $("town").innerHTML=tree(60,90)+house(110,100,72,"#4d0a26")+house(222,84,92,"#6d
  +'<path d="M548 112h104v58H548Z" fill="#ffd166" opacity=".35"/><path d="M552 110v60M584 110v60M616 110v60M648 110v60M548 150h104" stroke="#fff" stroke-width="5"/><path d="M536 112Q590 96 600 66Q610 96 664 112Z" fill="#fff"/><path d="M600 66Q610 96 664 112H618Z" fill="#f3c3cb"/>'
  +tree(700,112)+'<circle cx="700" cy="57" r="6" fill="#ffd166"/><g fill="#ffd166"><circle cx="692" cy="92" r="3"/><circle cx="710" cy="104" r="3"/><circle cx="684" cy="130" r="3"/><circle cx="704" cy="138" r="3"/><circle cx="724" cy="146" r="3"/></g>'
  +house(765,96,84,"#4d0a26")+house(874,104,64,"#6d1030")+tree(1015,82)+house(1052,92,78,"#4d0a26")+tree(1172,70);
+
+$("town").insertAdjacentHTML("beforeend",tree(-55,96)+tree(1255,92)+tree(1335,72));
+$("snow").innerHTML=Array.from({length:22},(_,i)=>`<circle cx="${(i*197+60)%1200}" cy="${(i*71+12)%118}" r="${2+i%2}"/>`).join("");
+// Each kid stands with feet near 0,0. arms and legs are lists of joints.
+const limb=(a,c,w)=>`<polyline points="${a.map(q=>q.join()).join(" ")}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const kid=(x,y,o)=>{const[la,ra]=o.arms,end=a=>a[a.length-1],mit=a=>`<circle cx="${end(a)[0]}" cy="${end(a)[1]}" r="6" fill="${o.trim}"/>`;
+  const foot=(a,d=1)=>{const[u,v]=end(a);return`<path d="M${u-5} ${v-7}h9q8 1 8 8h-17Z" fill="#3b0a1e"/>`+(o.skate?`<path d="M${u-8} ${v+5}h20q4 0 5-3M${u-3} ${v+1}v4M${u+8} ${v+1}v4" stroke="#5d7886" stroke-width="2.5" fill="none" stroke-linecap="round"/>`:"")};
+  return`<g transform="translate(${x} ${y}) scale(${(o.flip?-1:1)*(o.s||1)} ${o.s||1})"><g class="k ${o.b?"b":""}"><g transform="rotate(${o.tilt||0})">`
+  +o.legs.map(l=>limb(l,o.pants,10)+foot(l)).join("")+limb(la,o.coat,11)+mit(la)
+  +(o.pig?`<path d="M-13-72q-13 4-12 20M13-72q13 4 12 20" stroke="${o.hair}" stroke-width="7" fill="none" stroke-linecap="round"/>`:"")
+  +`<path d="M-10-60Q-20-40-19-23Q0-15 19-23Q20-40 10-60Z" fill="${o.coat}"/><path d="M-19-28Q0-19 19-28L19-21Q0-13-19-21Z" fill="${o.trim}"/><circle cx="2" cy="-44" r="2" fill="${o.trim}"/><circle cx="3" cy="-34" r="2" fill="${o.trim}"/>`
+  +`<ellipse cx="0" cy="-75" rx="14" ry="15" fill="${o.skin}"/><path d="M-13-79Q-15-70-12-66M13-79Q15-70 12-66" stroke="${o.hair}" stroke-width="4" fill="none" stroke-linecap="round"/>`
+  +`<path d="M-7-75q3-4 5 0M4-75q3-4 5 0" stroke="#3b0a1e" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M-4-69q5 7 9 0Z" fill="#8d1237"/><circle cx="-8" cy="-70" r="2.6" fill="#e8707f" opacity=".7"/><circle cx="10" cy="-70" r="2.6" fill="#e8707f" opacity=".7"/>`
+  +`<path d="M-15-80Q-15-98 0-98Q15-98 15-80Z" fill="${o.hat}"/><path d="M-16-80h32" stroke="${o.trim}" stroke-width="6" stroke-linecap="round"/><circle cx="0" cy="-99" r="5.5" fill="${o.trim}"/>`
+  +`<path d="M-9-60Q-26-62-38-52" stroke="${o.scarf}" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M-10-60Q0-54 11-60" stroke="${o.scarf}" stroke-width="8" fill="none" stroke-linecap="round"/>`
+  +limb(ra,o.coat,11)+mit(ra)+`</g></g></g>`};
+const A={skin:"#f3c9a5",hair:"#7a3b1d",coat:"#c22a4a",trim:"#fff3e0",hat:"#14513f",scarf:"#ffd166",pants:"#2f4a6b"},
+B={skin:"#8a5636",hair:"#2a1510",coat:"#e9a21f",trim:"#fff3e0",hat:"#8d1237",scarf:"#1f7a4d",pants:"#4d0a26"},
+C={skin:"#d9a06f",hair:"#2a1510",coat:"#1f7a4d",trim:"#ffd166",hat:"#c22a4a",scarf:"#c22a4a",pants:"#3a3350"},
+D={skin:"#f6d6bd",hair:"#d98e32",coat:"#2f7fa3",trim:"#fff3e0",hat:"#e9a21f",scarf:"#c22a4a",pants:"#4d0a26"};
+const up=[[-12,-54],[-28,-64],[-36,-80]],upR=[[12,-54],[28,-64],[36,-80]],wide=[[-12,-53],[-34,-56]],wideR=[[12,-53],[36,-60]],stand=[[[-7,-24],[-8,-5]],[[7,-24],[8,-5]]];
+$("kids").innerHTML=
+ '<g transform="translate(118 176) rotate(17)"><path d="M-44 4h84q14 0 14-14M-30 4v-12M24 4v-12" stroke="#6b3a1e" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M-42-10h78" stroke="#c22a4a" stroke-width="8" stroke-linecap="round"/></g>'
+ +kid(108,182,{...C,s:.9,tilt:10,arms:[up,upR],legs:[[[-4,-24],[14,-20],[34,-14]],[[6,-24],[22,-22],[42,-18]]]})
+ +kid(265,246,{...D,b:1,arms:[wide,[[12,-54],[26,-72],[20,-88]]],legs:[[[-7,-24],[-14,-5]],[[7,-24],[14,-5]]]})+'<circle cx="288" cy="150" r="8" fill="#fff" stroke="#e7b9c2" stroke-width="2"/>'
+ +kid(405,236,{...A,skate:1,pig:1,tilt:14,arms:[wide,wideR],legs:[[[-6,-24],[-26,-28],[-48,-34]],[[5,-24],[2,-5]]]})
+ +kid(558,250,{...B,skate:1,tilt:-5,pig:1,arms:[up,[[12,-54],[26,-58],[41,-62]]],legs:[[[-6,-24],[-20,-18],[-30,-24]],[[6,-24],[6,-5]]]})
+ +kid(640,250,{...D,skate:1,flip:1,b:1,tilt:-5,coat:"#7b4a9e",hat:"#1f7a4d",arms:[up,[[12,-54],[26,-58],[41,-62]]],legs:[[[-6,-24],[-20,-18],[-30,-24]],[[6,-24],[6,-5]]]})
+ +kid(790,236,{...C,skate:1,b:1,tilt:9,coat:"#2f7fa3",arms:[[[-12,-54],[-30,-46],[-42,-56]],[[12,-54],[30,-50],[42,-64]]],legs:[[[-6,-24],[-18,-14],[-34,-12]],[[6,-24],[14,-15],[10,-5]]]})
+ +'<g fill="#fff" stroke="#e7b9c2" stroke-width="2.5"><circle cx="1052" cy="222" r="34"/><circle cx="1052" cy="175" r="24"/><circle cx="1052" cy="140" r="17"/></g><path d="M1030 126h44M1038 124v-20h28v20Z" fill="#3b0a1e" stroke="#3b0a1e" stroke-width="5" stroke-linejoin="round"/><path d="M1052 141l-20 4 20 3Z" fill="#e9831f"/><g fill="#3b0a1e"><circle cx="1045" cy="135" r="2.5"/><circle cx="1058" cy="135" r="2.5"/><circle cx="1052" cy="170" r="3"/><circle cx="1052" cy="182" r="3"/></g><path d="M1036 156q16 8 32 0" stroke="#c22a4a" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M1075 172l30-18M1096 159l3-12" stroke="#6b3a1e" stroke-width="4" stroke-linecap="round"/>'
+ +kid(985,252,{...B,coat:"#c22a4a",hat:"#2f7fa3",arms:[wide,[[12,-54],[26,-62],[40,-70]]],legs:stand})
+ +kid(1135,254,{...A,s:.85,b:1,flip:1,coat:"#e9a21f",pig:1,arms:[up,upR],legs:stand});
 
 function start(d){let saved=null;try{saved=JSON.parse(localStorage.getItem(KEY))}catch{}
   s=ok(d&&d.s)?d.s:ok(saved)?saved:fresh();if(!s.on.includes(12))s.on.push(12);
