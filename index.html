@@ -107,7 +107,7 @@ const ok=d=>d&&Array.isArray(d.card)&&d.card.length===25&&d.card.every((n,i)=>i=
 const R=[0,1,2,3,4],LINES=[...R.map(r=>R.map(c=>r*5+c)),...R.map(c=>R.map(r=>r*5+c)),R.map(i=>i*6),R.map(i=>i*4+4)];
 const sets=()=>s.goal==="line"?LINES:s.goal==="corners"?[[0,4,20,24]]:[[...Array(25).keys()]];
 const wins=()=>sets().filter(l=>l.every(i=>s.on.includes(i)));
-const FREE='<span><svg viewBox="0 0 60 48" aria-hidden="true"><path d="M30 0v14" stroke="#ffd166" stroke-width="3"/><path d="M30 14C14 8 4 18 3 36 18 38 28 30 30 14ZM30 14C46 8 56 18 57 36 42 38 32 30 30 14Z" fill="#7cc49a"/><path d="M30 14Q18 20 9 32M30 14Q42 20 51 32" stroke="#14513f" stroke-width="2" fill="none"/><circle cx="25" cy="29" r="5" fill="#fff"/><circle cx="35" cy="29" r="5" fill="#fff"/><circle cx="30" cy="37" r="5" fill="#fff"/></svg>Free space</span>';
+const FREE='<span><svg viewBox="0 0 60 60" aria-hidden="true"><path d="M26 50h8v9h-8Z" fill="#c98a55"/><path d="M30 8L43 24H37L49 38H42L54 52H6L18 38H11L23 24H17Z" fill="#7cc49a"/><path d="M20 28Q30 34 39 27M14 43Q30 50 45 41" stroke="#fff" stroke-width="2.5" fill="none"/><path d="M30 0l2.6 5.6 6.1.7-4.5 4.2 1.2 6-5.4-3-5.4 3 1.2-6-4.5-4.2 6.1-.7Z" fill="#ffd166" stroke="#fff"/><g fill="#d63a57"><circle cx="30" cy="24" r="3"/><circle cx="24" cy="38" r="3"/><circle cx="37" cy="37" r="3"/><circle cx="17" cy="49" r="3"/><circle cx="31" cy="50" r="3"/><circle cx="44" cy="48" r="3"/></g></svg>Free space</span>';
 $("board").innerHTML=R.flatMap(r=>R.map(c=>`<button id="sq-${r*5+c}" data-i="${r*5+c}"></button>`)).join("");
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(s))}catch{}};
 function draw(){
