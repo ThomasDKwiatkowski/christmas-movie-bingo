@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Christmas movie bingo</title>
+<meta name="claude:search" content="A bingo game for watching cheesy made-for-TV Christmas movies. Each visitor gets a random 5 by 5 card of holiday romance tropes, taps squares as they happen, and wins with a line, four corners or a full card. Cranberry sky, snowy small-town street and white bingo tiles. Also known as holiday movie bingo, trope bingo, a party game or watch party game.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=Barlow:wght@400;600&family=Oleo+Script:wght@700&display=swap">
+<style>
+:root{color-scheme:light;--berry:#8d1237;--deep:#4d0a26;--snow:#fff;--ink:#3b0a1e;--blush:#fbe3e6;--gold:#ffd166;--pine:#14513f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--snow);color:var(--ink);font:17px/1.5 Barlow,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2{font-family:"Oleo Script",Georgia,serif;line-height:1.05;margin:0}
+button{font:600 17px Barlow,"Segoe UI",sans-serif;min-height:44px;padding:8px 18px;border-radius:99px;border:2px solid var(--berry);background:#fff;color:var(--berry);cursor:pointer}
+button.main{background:var(--berry);color:#fff}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--pine);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:linear-gradient(#4d0a26,#8d1237 55%,#d9546a);color:#fff;text-align:center;padding-top:22px;overflow:hidden}
+h1{font-size:clamp(34px,7vw,52px);padding-inline:16px}
+header p{margin:6px auto 0;padding-inline:16px;max-width:36em}
+header svg{display:block;width:max(100%,760px);margin-left:50%;transform:translateX(-50%);margin-top:4px}
+</style>
+<header>
+<h1>Christmas movie bingo</h1>
+<p>Press play, tap a square when it happens, sleigh the competition.</p>
+<svg viewBox="0 0 1200 190" aria-hidden="true">
+<g fill="#fff" opacity=".8"><circle cx="90" cy="30" r="3"/><circle cx="210" cy="62" r="2"/><circle cx="330" cy="18" r="3"/><circle cx="452" cy="46" r="2"/><circle cx="600" cy="14" r="3"/><circle cx="742" cy="50" r="2"/><circle cx="868" cy="22" r="3"/><circle cx="985" cy="56" r="2"/><circle cx="1110" cy="26" r="3"/></g>
+<path d="M0 130Q160 60 330 118T690 96T1200 112V190H0Z" fill="#b93354"/>
+<g id="town"></g>
+<path d="M0 166Q200 148 420 164T820 160T1200 166V191H0Z" fill="#fff"/>
+</svg>
+</header>
+
+<style>
+main{max-width:760px;margin:auto;padding:10px 10px 36px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center}
+fieldset{border:0;margin:0;padding:4px;display:flex;background:var(--blush);border-radius:99px}
+legend{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+fieldset label{position:relative;display:grid;place-items:center;min-height:44px;padding:0 15px;border-radius:99px;font-weight:600;cursor:pointer}
+fieldset input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+fieldset label:has(:checked){background:var(--berry);color:#fff}
+fieldset label:has(:focus-visible){outline:3px solid var(--pine);outline-offset:2px}
+#status{text-align:center;font-weight:600;margin:10px 0;min-height:1.5em}
+#board{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;background:var(--berry);padding:7px;border-radius:16px;box-shadow:0 7px 0 var(--deep)}
+#board button{position:relative;aspect-ratio:1;min-height:84px;width:100%;border:0;border-radius:9px;padding:3px;background:#fff;color:var(--ink);font:600 clamp(13px,3.1vw,20px)/1.08 "Barlow Condensed","Arial Narrow",sans-serif;display:grid;place-items:center;text-align:center;overflow:hidden;touch-action:manipulation;transition:background .15s}
+#board button span{position:relative;text-wrap:balance}
+#board button:hover{background:var(--blush)}
+#board button[aria-pressed=true]{background:#d63a57;color:#fff;background:#c22a4a}
+#board button[aria-pressed=true]::before{content:"";position:absolute;inset:6%;border:2px dashed #ffffff8c;border-radius:50%}
+#board button.free{background:var(--pine);color:#fff}
+#board button.free::before{display:none}
+#board button.win{background:var(--gold);color:var(--ink)}
+#board button.win::before{border-color:#8d123780}
+#board button:focus-visible{outline:4px solid var(--pine);outline-offset:-4px}
+.free svg{display:block;width:62%;margin:0 auto 2px}
+#actions{margin-top:22px}
+</style>
+<main>
+<div class="bar"><fieldset id="goal"><legend>How to win</legend>
+<label><input type="radio" name="goal" id="g-line" value="line" checked>Line</label>
+<label><input type="radio" name="goal" id="g-corners" value="corners">Four corners</label>
+<label><input type="radio" name="goal" id="g-full" value="full">Full card</label></fieldset></div>
+<p id="status" role="status"></p>
+<div id="board" role="group" aria-label="Your bingo card"></div>
+<div class="bar" id="actions"><button class="main" id="new">New card</button><button id="clear">Clear marks</button><button id="undo" disabled>Undo</button></div>
+</main>
+
+<style>
+section{background:var(--berry);color:#fff;padding:32px 16px 40px}
+section>div{max-width:740px;margin:auto}
+h2{font-size:32px}
+section ul{padding-left:1.2em;margin:12px 0 0}
+section li{margin:6px 0}
+</style>
+<section><div><h2>House rules</h2>
+<ul><li>Everyone opens the same link and gets a different card. Yours is saved on this device.</li>
+<li>Call the trope out loud when you mark it. If the room disagrees, majority rules.</li>
+<li>One moment can only count for one square, even if the almost kiss happens in a gazebo.</li>
+<li>First to hit the goal shouts bingo and picks the next movie.</li></ul></div></section>
+
+<style>
+dialog{border:0;border-radius:22px;padding:30px 24px;max-width:min(400px,calc(100vw - 32px));text-align:center;background:#fff;color:var(--ink);box-shadow:0 8px 0 var(--deep)}
+dialog::backdrop{background:#4d0a26c9}
+dialog h2{font-size:56px;color:var(--berry)}
+dialog p{font-size:18px}
+#flakes i{position:fixed;top:-12px;width:9px;height:9px;border-radius:50%;background:#fff;box-shadow:0 0 0 1px #d9546a55;animation:fall 3.5s linear both;pointer-events:none}
+@keyframes fall{to{transform:translate(30px,105vh)}}
+@media (prefers-reduced-motion:reduce){#flakes{display:none}}
+</style>
+<dialog id="won" aria-labelledby="wt"><div id="flakes" aria-hidden="true"></div><h2 id="wt">Bingo!</h2><p id="wm"></p>
+<div class="bar"><button class="main" id="again">New card</button><button id="keep">Keep playing</button></div></dialog>
+
+<script>
+{
+const T=["Unrealistic job","Snow mishap","Almost kiss","Back to the hometown","Big city career woman","Flannel love interest","Family business in trouble","Tree lot meet-cute","Spilled hot cocoa","Snowed in together","Single dad","Wise older neighbor","Matchmaking kid","Suspicious Santa","Secret prince","Boring city fiancé","Evil developer","Small town festival","Gingerbread contest","Cookie baking montage","Flour fight","Ice skating date","Falls into their arms","Perfect hair in a blizzard","Coat worn wide open","Obviously fake snow","Empty coffee cup acting","Missed flight home","Phone has no signal","Overheard half the story","Fake relationship","High school sweetheart","Sassy best friend","Dead spouse backstory","Lost the Christmas spirit","Tree lighting","Mistletoe moment","Gazebo scene","Matching pajamas","Ugly sweater","Charming old inn","Cute dog steals a scene","Kiss as snow starts falling","Quits job for love","Big promotion dilemma","Boss calls on vacation","Last minute fundraiser","Ornament with a memory","Letter to Santa","Carolers appear","Red coat, red lipstick","Town with a festive name","Sleigh ride","Snowball fight","Makeover moment","Grand public apology","One year later","Christmas miracle"];
+const WON=["Snow way. You actually did it.","You called it, and it was right on Claus.","Yule be hard to beat after that one.","That win was wrapped up nicely.","A tree-mendous showing."];
+const KEY="xmas-movie-bingo",$=i=>document.getElementById(i);
+let s=null,past=[];
+const deal=()=>{const a=T.map((_,i)=>i);for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}const c=a.slice(0,24);c.splice(12,0,-1);return c};
+const fresh=goal=>({card:deal(),on:[12],goal:goal||"line"});
+const ok=d=>d&&Array.isArray(d.card)&&d.card.length===25&&d.card.every((n,i)=>i===12?n===-1:Number.isInteger(n)&&!!T[n])&&Array.isArray(d.on)&&["line","corners","full"].includes(d.goal);
+const R=[0,1,2,3,4],LINES=[...R.map(r=>R.map(c=>r*5+c)),...R.map(c=>R.map(r=>r*5+c)),R.map(i=>i*6),R.map(i=>i*4+4)];
+const sets=()=>s.goal==="line"?LINES:s.goal==="corners"?[[0,4,20,24]]:[[...Array(25).keys()]];
+const wins=()=>sets().filter(l=>l.every(i=>s.on.includes(i)));
+const FREE='<span><svg viewBox="0 0 60 48" aria-hidden="true"><path d="M30 0v14" stroke="#ffd166" stroke-width="3"/><path d="M30 14C14 8 4 18 3 36 18 38 28 30 30 14ZM30 14C46 8 56 18 57 36 42 38 32 30 30 14Z" fill="#7cc49a"/><path d="M30 14Q18 20 9 32M30 14Q42 20 51 32" stroke="#14513f" stroke-width="2" fill="none"/><circle cx="25" cy="29" r="5" fill="#fff"/><circle cx="35" cy="29" r="5" fill="#fff"/><circle cx="30" cy="37" r="5" fill="#fff"/></svg>Free space</span>';
+$("board").innerHTML=R.flatMap(r=>R.map(c=>`<button id="sq-${r*5+c}" data-i="${r*5+c}"></button>`)).join("");
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(s))}catch{}};
+function draw(){
+  const w=wins(),hit=new Set(w.flat());
+  for(const b of $("board").children){const i=+b.dataset.i;
+    b.innerHTML=i===12?FREE:`<span>${T[s.card[i]]}</span>`;
+    b.setAttribute("aria-pressed",s.on.includes(i));
+    b.className=(i===12?"free ":"")+(hit.has(i)?"win":"")}
+  $("g-"+s.goal).checked=true;
+  $("undo").disabled=!past.length;$("clear").disabled=s.on.length<2;
+  const left=Math.min(...sets().map(l=>l.filter(i=>!s.on.includes(i)).length));
+  $("status").textContent=!left?(w.length>1?`Bingo! ${w.length} lines and counting.`:"Bingo!"):left===1?"One square away. Watch closely.":`${left} squares to go`;
+  save();
+}
+function change(f){const before=wins().length;past.push(JSON.stringify(s));if(past.length>50)past.shift();f();draw();
+  if(!before&&wins().length){$("wm").textContent=WON[Math.floor(Math.random()*WON.length)];
+    $("flakes").innerHTML=Array.from({length:36},()=>`<i style="left:${Math.random()*100}%;animation-delay:${Math.random()*2}s"></i>`).join("");
+    if(!$("won").open)$("won").showModal()}}
+const newCard=()=>{$("won").close();change(()=>{s=fresh(s.goal)})};
+$("board").onclick=e=>{const b=e.target.closest("button");if(!b)return;const i=+b.dataset.i;if(i===12)return;
+  change(()=>{s.on=s.on.includes(i)?s.on.filter(x=>x!==i):[...s.on,i]})};
+$("goal").onchange=e=>change(()=>{s.goal=e.target.value});
+$("new").onclick=$("again").onclick=newCard;
+$("keep").onclick=()=>$("won").close();
+$("clear").onclick=()=>change(()=>{s.on=[12]});
+$("undo").onclick=()=>{if(past.length){s=JSON.parse(past.pop());draw()}};
+
+const tree=(x,h)=>`<path d="M${x} ${170-h}l${h*.3} ${h*.45}h-${h*.12}l${h*.24} ${h*.5}h-${h*.84}l${h*.24}-${h*.5}h-${h*.12}Z" fill="#14513f"/><path d="M${x} ${170-h}l${h*.15} ${h*.225}q-${h*.15} ${h*.08}-${h*.3} 0Z" fill="#fff"/>`;
+const house=(x,w,h,c)=>{let o=`<path d="M${x} ${170-h}h${w}v${h}h-${w}Z" fill="${c}"/><path d="M${x+w*.72} ${170-h}h${w*.28}v${h}h-${w*.28}Z" fill="#2c0417" opacity=".25"/><path d="M${x-9} ${172-h}L${x+w/2} ${130-h}L${x+w+9} ${172-h}Z" fill="#fff"/><path d="M${x+w/2} ${130-h}L${x+w+9} ${172-h}H${x+w*.6}Z" fill="#f3c3cb"/>`;
+  for(let k=0;k<3;k++)o+=`<rect x="${x+w*(.12+k*.29)}" y="${184-h}" width="${w*.18}" height="20" rx="2" fill="#ffd166"/>`;
+  return o+`<rect x="${x+w*.4}" y="132" width="${w*.2}" height="38" rx="3" fill="#ffd166" opacity=".85"/>`};
+$("town").innerHTML=tree(60,90)+house(110,100,72,"#4d0a26")+house(222,84,92,"#6d1030")+tree(345,74)+house(385,104,66,"#14513f")
+ +'<path d="M548 112h104v58H548Z" fill="#ffd166" opacity=".35"/><path d="M552 110v60M584 110v60M616 110v60M648 110v60M548 150h104" stroke="#fff" stroke-width="5"/><path d="M536 112Q590 96 600 66Q610 96 664 112Z" fill="#fff"/><path d="M600 66Q610 96 664 112H618Z" fill="#f3c3cb"/>'
+ +tree(700,112)+'<circle cx="700" cy="57" r="6" fill="#ffd166"/><g fill="#ffd166"><circle cx="692" cy="92" r="3"/><circle cx="710" cy="104" r="3"/><circle cx="684" cy="130" r="3"/><circle cx="704" cy="138" r="3"/><circle cx="724" cy="146" r="3"/></g>'
+ +house(765,96,84,"#4d0a26")+house(874,104,64,"#6d1030")+tree(1015,82)+house(1052,92,78,"#4d0a26")+tree(1172,70);
+
+function start(d){let saved=null;try{saved=JSON.parse(localStorage.getItem(KEY))}catch{}
+  s=ok(d&&d.s)?d.s:ok(saved)?saved:fresh();if(!s.on.includes(12))s.on.push(12);
+  if(d&&Array.isArray(d.past))past=d.past;draw()}
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({s,past}));
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script>
+</body>
+</html>
